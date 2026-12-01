@@ -1,8 +1,8 @@
-function Navbar() {
+function Navbar({ username }) {
   return (
     <header className="flex h-16 items-center justify-between border-b border-border bg-background px-5">
       <a href="#tasks" className="text-lg font-semibold tracking-tight text-foreground">
-        My App
+        {username}
       </a>
       <button
         type="button"
@@ -14,4 +14,4 @@ function Navbar() {
   )
 }
 
-export default Navbar
+export default Navbar;

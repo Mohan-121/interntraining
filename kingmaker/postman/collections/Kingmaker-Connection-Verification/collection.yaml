@@ -1,0 +1,10 @@
+$kind: collection
+name: 'Kingmaker: Connection Verification'
+description: |-
+  Verifies the full connectivity chain for the Kingmaker / Pulseworks app:
+  
+  ✅ MongoDB ↔ Backend  — data can be read from and written to MongoDB via the Express API
+  ✅ Backend ↔ Frontend — API responses have correct format, CORS headers, and status codes
+  
+  Run all three requests in order. The POST request stores the created user's _id so the
+  DELETE request can clean up after the test run.

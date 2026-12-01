@@ -1,9 +1,19 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Tasks from './pages/Tasks'
 import './App.css'
-import FormComponents from './component/FormComponents'
 
 function App() {
   return (
-    <FormComponents />
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="tasks" element={<Tasks />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
