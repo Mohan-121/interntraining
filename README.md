@@ -18,6 +18,8 @@ The project is organized into separate folders based on days to make the tasks e
 | DAY6 | Day 6 tasks and practice |
 | DAY7 | Day 7 tasks and practice |
 | DAY8 | Day 8 tasks and practice |
+| DAY9 | Day 9 tasks and practice |
+| DAY10 | Day 10 tasks and practice |
 | DAY11 | Day 11 tasks and practice |
 
 ## Technologies Used
