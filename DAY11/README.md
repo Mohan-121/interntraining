@@ -89,6 +89,7 @@ Run `npm test` to execute the Jest and Supertest API tests. The tests mock persi
 Base URL: `http://localhost:5000`
 
 An importable Postman collection with the CRUD requests and local variables is in [`postman/PulseWorks.postman_collection.json`](./postman/PulseWorks.postman_collection.json).
+In Postman, register once (or use an existing account), then run **Authentication → Log in** before any protected request. Postman stores the HttpOnly `pulseworks_token` cookie automatically; use the same `localhost` host and do not configure Bearer auth.
 
 | Method | URL | Access |
 | --- | --- | --- |

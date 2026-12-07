@@ -35,16 +35,36 @@ const userModel = {
 
 const taskModel = {
   aggregate: jest.fn(),
+  create: jest.fn(async (data) => {
+    const task = { ...data, _id: `task-${tasks.length + 1}` };
+    tasks.push(task);
+    return task;
+  }),
   find: jest.fn(() => ({
     populate() { return this; },
     sort() { return this; },
     limit() { return this; },
     lean: async () => tasks,
   })),
+  findById: jest.fn((id) => {
+    const task = tasks.find((item) => item._id === String(id));
+    return {
+      populate() { return this; },
+      then(resolve, reject) {
+        return Promise.resolve(task).then(resolve, reject);
+      },
+    };
+  }),
 };
+
+const passThroughRateLimit = jest.fn(() => (_req, _res, next) => next());
 
 jest.unstable_mockModule("../models/User.js", () => ({ default: userModel }));
 jest.unstable_mockModule("../models/Task.js", () => ({ default: taskModel }));
+jest.unstable_mockModule("express-rate-limit", () => ({
+  default: passThroughRateLimit,
+  rateLimit: passThroughRateLimit,
+}));
 jest.unstable_mockModule("../utils/notify.js", () => ({
   recordActivity: jest.fn(async () => null),
 }));
@@ -113,6 +133,30 @@ describe("PulseWorks APIs", () => {
       .set("Cookie", registration.headers["set-cookie"][0]);
     expect(response.status).toBe(200);
     expect(response.body.tasks).toEqual(tasks);
+  });
+
+  test("creates a task only when the session cookie is present", async () => {
+    const payload = {
+      title: "Prepare Q4 report",
+      description: "Collect the latest results and prepare a summary.",
+      status: "pending",
+      priority: "high",
+      dueDate: "2026-12-20",
+    };
+    const unauthorized = await request(app).post("/api/tasks").send(payload);
+    expect(unauthorized.status).toBe(401);
+
+    const registration = await register();
+    const response = await request(app)
+      .post("/api/tasks")
+      .set("Cookie", registration.headers["set-cookie"][0])
+      .send(payload);
+    expect(response.status).toBe(201);
+    expect(response.body.task).toMatchObject({
+      title: payload.title,
+      priority: payload.priority,
+      status: payload.status,
+    });
   });
 
   test("returns analytics counts and enforces authentication", async () => {

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "74cdd6f0-98ba-4db4-b808-2c40f9e3b2fb",
     "name": "PulseWorks AI — Local API",
-    "description": "Local PulseWorks API requests. Register a workspace administrator first; Postman stores the HttpOnly session cookie for later requests automatically. Change baseUrl if the server uses another port.",
+    "description": "Local PulseWorks API requests. Import this collection, run Authentication > Register first admin once (or use an existing account), then Authentication > Log in. Postman stores the HttpOnly pulseworks_token cookie automatically; do not use Bearer auth. Run Tasks > POST after login. If a task request returns 401, log in again and keep using the same localhost host.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -57,6 +57,22 @@
         },
         {
           "name": "Log in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Session cookie is returned', function () {",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie') || '').to.include('pulseworks_token=');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -65,7 +81,8 @@
               "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"ChangeThisPassword123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "description": "Run this before protected requests. The response sets an HttpOnly pulseworks_token cookie, which Postman's cookie jar sends automatically to the same localhost host."
           }
         },
         {
@@ -131,7 +148,8 @@
               "raw": "{\n  \"title\": \"Prepare Q4 report\",\n  \"description\": \"Collect the latest results and prepare a summary.\",\n  \"status\": \"pending\",\n  \"priority\": \"high\",\n  \"dueDate\": \"2026-12-20\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": { "raw": "{{baseUrl}}/tasks", "host": ["{{baseUrl}}"], "path": ["tasks"] }
+            "url": { "raw": "{{baseUrl}}/tasks", "host": ["{{baseUrl}}"], "path": ["tasks"] },
+            "description": "Requires a logged-in session. Run Authentication > Log in first; Postman sends the session cookie automatically. A request without this cookie correctly returns 401."
           }
         },
         {
