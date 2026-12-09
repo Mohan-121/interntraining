@@ -21,11 +21,15 @@ The project is organized into separate folders based on days to make the tasks e
 | DAY9 | Day 9 tasks and practice |
 | DAY10 | Day 10 tasks and practice |
 | DAY11 | Day 11 tasks and practice |
+| DAY 12 | Day 12 frontend and Node.js/Docker practice |
 
 ## Technologies Used
 - HTML
 - CSS
 - JavaScript
+- Node.js and Express
+- Vite
+- Docker
 
 ## Purpose
 - Improve programming skills.
