@@ -22,6 +22,7 @@ The project is organized into separate folders based on days to make the tasks e
 | DAY10 | Day 10 tasks and practice |
 | DAY11 | Day 11 tasks and practice |
 | DAY 12 | Day 12 frontend and Node.js/Docker practice |
+| DAY 13 | PulseWorks full-stack team task workspace (React, Express, MongoDB, and Socket.IO) |
 
 ## Technologies Used
 - HTML
@@ -29,6 +30,9 @@ The project is organized into separate folders based on days to make the tasks e
 - JavaScript
 - Node.js and Express
 - Vite
+- React
+- MongoDB
+- Socket.IO
 - Docker
 
 ## Purpose
