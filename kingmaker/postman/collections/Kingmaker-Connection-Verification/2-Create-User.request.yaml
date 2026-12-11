@@ -1,0 +1,55 @@
+$kind: http-request
+name: '2 - Create User (MongoDB Write Test)'
+order: 2000
+url: 'http://localhost:5000/api/users'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman Test User",
+      "email": "postman-test@example.com",
+      "age": 22,
+      "role": "student"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      // ─── MongoDB ↔ Backend ───────────────────────────────────────────────────
+      pm.test("✅ User created successfully (HTTP 201)", function () {
+        pm.response.to.have.status(201);
+      });
+
+      pm.test("✅ MongoDB write succeeded – _id returned", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("_id");
+        pm.expect(json._id).to.be.a("string").and.to.have.lengthOf.above(0);
+      });
+
+      pm.test("✅ Returned user data matches what was sent", function () {
+        const json = pm.response.json();
+        pm.expect(json.name).to.equal("Postman Test User");
+        pm.expect(json.email).to.equal("postman-test@example.com");
+        pm.expect(json.age).to.equal(22);
+        pm.expect(json.role).to.equal("student");
+      });
+
+      // ─── Backend ↔ Frontend ──────────────────────────────────────────────────
+      pm.test("✅ CORS header present on POST response", function () {
+        pm.response.to.have.header("access-control-allow-origin");
+        pm.expect(pm.response.headers.get("access-control-allow-origin")).to.equal("*");
+      });
+
+      pm.test("✅ Response is valid JSON (frontend-parseable)", function () {
+        pm.expect(() => pm.response.json()).to.not.throw();
+      });
+
+      // Save the new user's _id so the DELETE request can clean up
+      const body = pm.response.json();
+      if (body && body._id) {
+        pm.collectionVariables.set("testUserId", body._id);
+        console.log("Saved testUserId:", body._id);
+      }

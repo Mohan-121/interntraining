@@ -1,0 +1,45 @@
+$kind: http-request
+name: '1 - Get All Users'
+order: 1000
+url: 'http://localhost:5000/api/users'
+method: GET
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      // ─── MongoDB ↔ Backend ───────────────────────────────────────────────────
+      pm.test("✅ Backend is reachable (HTTP 200)", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("✅ MongoDB connected – response is a JSON array", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an("array");
+      });
+
+      pm.test("✅ Response time is acceptable (< 3000 ms)", function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+
+      // ─── Backend ↔ Frontend ──────────────────────────────────────────────────
+      pm.test("✅ CORS header present – frontend can reach backend", function () {
+        pm.response.to.have.header("access-control-allow-origin");
+        const corsHeader = pm.response.headers.get("access-control-allow-origin");
+        pm.expect(corsHeader).to.equal("*");
+      });
+
+      pm.test("✅ Content-Type is application/json (frontend-compatible format)", function () {
+        const ct = pm.response.headers.get("content-type") || "";
+        pm.expect(ct).to.include("application/json");
+      });
+
+      pm.test("✅ Each user record contains expected fields (_id, name, email, age, role)", function () {
+        const users = pm.response.json();
+        users.forEach(function (user) {
+          pm.expect(user).to.have.property("_id");
+          pm.expect(user).to.have.property("name");
+          pm.expect(user).to.have.property("email");
+          pm.expect(user).to.have.property("age");
+          pm.expect(user).to.have.property("role");
+        });
+      });

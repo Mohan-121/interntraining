@@ -1,0 +1,27 @@
+$kind: http-request
+name: '3 - Delete User (MongoDB Delete + Cleanup)'
+order: 3000
+url: 'http://localhost:5000/api/users/{{testUserId}}'
+method: DELETE
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      // ─── MongoDB ↔ Backend ───────────────────────────────────────────────────
+      pm.test("✅ User deleted successfully (HTTP 204)", function () {
+        pm.response.to.have.status(204);
+      });
+
+      pm.test("✅ MongoDB delete confirmed – no body returned", function () {
+        pm.expect(pm.response.text()).to.equal("");
+      });
+
+      // ─── Backend ↔ Frontend ──────────────────────────────────────────────────
+      pm.test("✅ CORS header present on DELETE response", function () {
+        pm.response.to.have.header("access-control-allow-origin");
+        pm.expect(pm.response.headers.get("access-control-allow-origin")).to.equal("*");
+      });
+
+      // Cleanup: remove the stored test user ID
+      pm.collectionVariables.unset("testUserId");
+      console.log("Test user cleaned up from MongoDB.");
