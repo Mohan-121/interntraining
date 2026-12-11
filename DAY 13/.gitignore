@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+backend/logs/
+backend/uploads/
+logs/
+*.log
+npm-debug.log*
